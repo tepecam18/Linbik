@@ -1,4 +1,5 @@
 using Linbik.Core.Responses;
+using Linbik.Slices.Results;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Http;
 
@@ -38,7 +39,7 @@ public sealed class LinbikJsonExceptionHandler : IExceptionHandler
                 message: $"Geçersiz istek gövdesi: {detail}",
                 isSuccess: false);
 
-            await httpContext.Response.WriteAsJsonAsync(badRequestResponse, cancellationToken);
+            await LinbikJson.WriteAsync(httpContext, badRequestResponse, cancellationToken);
             return true;
         }
 
@@ -54,7 +55,7 @@ public sealed class LinbikJsonExceptionHandler : IExceptionHandler
             message: "Beklenmeyen bir hata oluştu.",
             isSuccess: false);
 
-        await httpContext.Response.WriteAsJsonAsync(response, cancellationToken);
+        await LinbikJson.WriteAsync(httpContext, response, cancellationToken);
         return true;
     }
 }

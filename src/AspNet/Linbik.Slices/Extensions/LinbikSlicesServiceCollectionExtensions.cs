@@ -26,6 +26,7 @@ public static class LinbikSlicesServiceCollectionExtensions
         ArgumentNullException.ThrowIfNull(services);
         services.TryAddScoped<ILinbikSender, LinbikSender>();
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IHostedService, LinbikSliceStartupValidator>());
+        services.AddOptions<Microsoft.AspNetCore.Http.Json.JsonOptions>().PostConfigure(LinbikJson.AddErrorMetadata);
 
         // İstek başına bir kez çözülen çağıran kimliği (Linbik-* header'larından). Servis kendi
         // AddHttpContextAccessor()'ını çağırmayı unutsa bile TryAdd sayesinde burada garanti edilir.
@@ -51,6 +52,20 @@ public static class LinbikSlicesServiceCollectionExtensions
     }
 
     /// <summary>
+    /// Registers a closed request/response dispatcher without reflection. Register the
+    /// handler and optional validator separately and call <see cref="AddLinbikSender"/>.
+    /// Generated <c>AddLinbikSlices</c> registrations call this automatically.
+    /// </summary>
+    public static IServiceCollection AddLinbikDispatch<TRequest, TResponse>(this IServiceCollection services)
+        where TRequest : ILinbikRequest<TResponse>
+    {
+        ArgumentNullException.ThrowIfNull(services);
+        services.TryAddKeyedSingleton<LinbikSender.RequestWrapper<TResponse>>(
+            typeof(TRequest), static (_, _) => new LinbikSender.RequestWrapperImpl<TRequest, TResponse>());
+        return services;
+    }
+
+    /// <summary>
     /// JSON gövde bağlama hatalarını (<see cref="LinbikJsonExceptionHandler"/>) standart
     /// <c>LBaseResponse</c> sözleşmesine çeviren global exception handler'ı kaydeder.
     /// <c>app.UseExceptionHandler()</c> ile birlikte kullanılmalı (Program.cs'de erken).
@@ -59,6 +74,7 @@ public static class LinbikSlicesServiceCollectionExtensions
     {
         ArgumentNullException.ThrowIfNull(services);
         services.AddExceptionHandler<LinbikJsonExceptionHandler>();
+        services.AddOptions<Microsoft.AspNetCore.Http.Json.JsonOptions>().PostConfigure(LinbikJson.AddErrorMetadata);
         services.AddProblemDetails();
         return services;
     }

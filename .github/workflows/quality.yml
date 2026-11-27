@@ -21,6 +21,17 @@ jobs:
       - run: dotnet build Linbik.slnx -c Release --no-restore
       - run: dotnet test tests/Linbik.Tests/Linbik.Tests.csproj -c Release --no-build --no-restore
 
+  slices-native-aot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '11.0.x'
+      - run: dotnet publish tests/Linbik.Slices.AotSmoke -c Release -r linux-x64 -o "$RUNNER_TEMP/linbik-aot"
+      - shell: pwsh
+        run: ./tests/Linbik.Slices.AotSmoke/Smoke.ps1 "$env:RUNNER_TEMP/linbik-aot/Linbik.Slices.AotSmoke"
+
   nuxt:
     runs-on: ubuntu-latest
     defaults:

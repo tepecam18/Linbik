@@ -17,7 +17,7 @@ The bundled **source generator** reads the `[LinbikSlice]` attribute at compile-
 - OpenAPI metadata (tags, operation IDs, response schemas)
 - Flow-based authorization metadata
 
-No reflection at startup. No manual wiring.
+Generated registrations also bind each request/response dispatcher without runtime reflection.
 
 ---
 
@@ -54,6 +54,16 @@ ILinbikSender.Send(request)
 ```
 
 > The source generator (`Linbik.Slices.Generators`) and the LINBIK001 analyzer are bundled inside the NuGet package under `analyzers/dotnet/cs`. No separate package reference is needed.
+
+## Native AOT and JSON
+
+`AddLinbikSlices()` registers dispatchers for generated slices. For manually registered handlers, call `AddLinbikSender()` and `AddLinbikDispatch<TRequest, TResponse>()` alongside the handler registration. Legacy manual registrations still work with JIT dispatch.
+
+For a Native AOT app, put the `MapGet`/`MapPost` calls in application source and call `LinbikEndpoint.Handle<TRequest, TResponse>` from the route handler. ASP.NET Core's Request Delegate Generator can process these calls. `MapLinbikSlices()` uses calls emitted by a separate generator, which the Request Delegate Generator cannot see in the same compilation. When mapping manually, place the flow metadata and the appropriate Linbik filter on each route.
+
+Register a source-generated `JsonSerializerContext` with `ConfigureHttpJsonOptions` for each JSON request body and each closed `LBaseResponse<TResponse>`. Slices supplies metadata for the shared `LBaseResponse<object>` errors from filters and exception handling. Response serialization still uses the application's HTTP JSON options.
+
+See [the smoke app](../../../tests/Linbik.Slices.AotSmoke/Program.cs) for generated DI, explicit route mapping, and source-generated JSON in one example. The quality workflow publishes it with Native AOT and exercises successful requests, validation, malformed JSON, and missing flow headers.
 
 ---
 

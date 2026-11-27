@@ -72,6 +72,7 @@ internal static class LinbikSliceEmitter
         foreach (var m in valid)
         {
             sb.AppendLine($"            services.AddScoped<global::Linbik.Slices.ILinbikHandler<{m.RequestFqn}, {m.ResponseFqn}>, {m.HandlerFqn}>();");
+            sb.AppendLine($"            global::Linbik.Slices.LinbikSlicesServiceCollectionExtensions.AddLinbikDispatch<{m.RequestFqn}, {m.ResponseFqn}>(services);");
             if (m.ValidatorFqn is not null)
                 sb.AppendLine($"            services.AddScoped<global::Linbik.Slices.ILinbikValidator<{m.RequestFqn}>, {m.ValidatorFqn}>();");
         }

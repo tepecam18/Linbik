@@ -26,9 +26,9 @@ public sealed class LinbikFlowEndpointFilter : IEndpointFilter
 
         if (!decision.Allowed)
         {
-            return Microsoft.AspNetCore.Http.Results.Json(
+            return new LinbikJsonResult<object>(
                 new LBaseResponse<object>(title: decision.Title, message: decision.Message, isSuccess: false),
-                statusCode: decision.StatusCode);
+                decision.StatusCode);
         }
 
         return await next(context);

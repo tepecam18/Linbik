@@ -31,11 +31,11 @@ public static class LinbikEndpoint
     public static IResult ToHttp<T>(this Result<T> result) where T : class
     {
         if (result.IsSuccess)
-            return Microsoft.AspNetCore.Http.Results.Ok(new LBaseResponse<T>(result.Value!));
+            return new LinbikJsonResult<T>(new LBaseResponse<T>(result.Value!), StatusCodes.Status200OK);
 
         var error = result.Error!;
-        return Microsoft.AspNetCore.Http.Results.Json(
+        return new LinbikJsonResult<T>(
             new LBaseResponse<T>(title: error.Title, message: error.Message, isSuccess: false),
-            statusCode: error.Status);
+            error.Status);
     }
 }

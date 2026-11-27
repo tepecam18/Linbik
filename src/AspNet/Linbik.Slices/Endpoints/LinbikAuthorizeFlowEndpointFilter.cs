@@ -39,23 +39,18 @@ public sealed class LinbikAuthorizeFlowEndpointFilter : IEndpointFilter
             return Unauthorized("Authentication is not configured for this service.");
         }
 
-        var registeredSchemes = (await schemeProvider.GetAllSchemesAsync())
-            .Select(s => s.Name)
-            .ToHashSet(StringComparer.Ordinal);
-
-        var attemptedFlows = new List<string>();
-        var unconfiguredFlows = new List<string>();
+        List<string>? attemptedFlows = null;
+        List<string>? unconfiguredFlows = null;
 
         foreach (var flow in allowedFlows)
         {
             var scheme = LinbikDefaults.SchemeForFlow(flow);
-            if (scheme is null || !registeredSchemes.Contains(scheme))
+            if (scheme is null || await schemeProvider.GetSchemeAsync(scheme) is null)
             {
-                unconfiguredFlows.Add(flow);
+                (unconfiguredFlows ??= []).Add(flow);
                 continue;
             }
 
-            attemptedFlows.Add(flow);
             var result = await httpContext.AuthenticateAsync(scheme);
             if (result.Succeeded && result.Principal is not null)
             {
@@ -64,24 +59,26 @@ public sealed class LinbikAuthorizeFlowEndpointFilter : IEndpointFilter
                 httpContext.User = result.Principal;
                 return await next(context);
             }
+
+            (attemptedFlows ??= []).Add(flow);
         }
 
         return Unauthorized(BuildMessage(attemptedFlows, unconfiguredFlows));
     }
 
     private static IResult Unauthorized(string message) =>
-        Microsoft.AspNetCore.Http.Results.Json(
+        new LinbikJsonResult<object>(
             new LBaseResponse<object>(title: "unauthorized", message: message, isSuccess: false),
-            statusCode: StatusCodes.Status401Unauthorized);
+            StatusCodes.Status401Unauthorized);
 
-    private static string BuildMessage(List<string> attemptedFlows, List<string> unconfiguredFlows)
+    private static string BuildMessage(List<string>? attemptedFlows, List<string>? unconfiguredFlows)
     {
         var parts = new List<string>();
 
-        if (attemptedFlows.Count > 0)
+        if (attemptedFlows is not null)
             parts.Add($"Identity could not be verified for flow(s): {string.Join(", ", attemptedFlows)}.");
 
-        if (unconfiguredFlows.Count > 0)
+        if (unconfiguredFlows is not null)
             parts.Add($"Flow(s) {string.Join(", ", unconfiguredFlows)} are not configured on this service (missing authentication scheme registration).");
 
         if (parts.Count == 0)

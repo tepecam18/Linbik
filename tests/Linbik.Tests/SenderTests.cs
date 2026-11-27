@@ -8,13 +8,21 @@ namespace Linbik.Tests;
 
 public sealed class SenderTests
 {
-    [Fact]
-    public async Task OneRequestCanUseTwoResponseContracts()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task OneRequestCanUseTwoResponseContracts(bool registerDispatch)
     {
-        using var services = new ServiceCollection()
+        var registrations = new ServiceCollection()
             .AddSingleton<ILinbikHandler<DualRequest, string>, TextHandler>()
-            .AddSingleton<ILinbikHandler<DualRequest, int>, NumberHandler>()
-            .BuildServiceProvider();
+            .AddSingleton<ILinbikHandler<DualRequest, int>, NumberHandler>();
+        if (registerDispatch)
+        {
+            registrations.AddLinbikDispatch<DualRequest, string>();
+            registrations.AddLinbikDispatch<DualRequest, int>();
+        }
+
+        using var services = registrations.BuildServiceProvider();
         var sender = new LinbikSender(services);
         var request = new DualRequest();
         Assert.Equal("ok", (await sender.Send<string>(request)).Value);
