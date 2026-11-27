@@ -8,26 +8,38 @@ extension LinbikPasetoAuthClient {
             throw LinbikAuthError.invalidConfiguration
         }
         return try await signIn { url in
-            try await LinbikWebAuthentication(anchor: presentationAnchor).authenticate(url, scheme: scheme)
+            try await LinbikWebAuthentication.authenticate(url, callbackScheme: scheme, presentationAnchor: presentationAnchor)
         }
     }
 }
 
 @MainActor
-private final class LinbikWebAuthentication: NSObject, ASWebAuthenticationPresentationContextProviding {
+public final class LinbikWebAuthentication: NSObject, ASWebAuthenticationPresentationContextProviding {
     private let anchor: UIWindow
     private var session: ASWebAuthenticationSession?
     private var continuation: CheckedContinuation<URL, Error>?
 
-    init(anchor: UIWindow) {
+    /// Opens a backend-provided authorization URL and returns the browser callback.
+    public static func authenticate(
+        _ url: URL, callbackScheme: String, presentationAnchor: UIWindow
+    ) async throws -> URL {
+        guard url.scheme?.lowercased() == "https", let host = url.host, !host.isEmpty,
+              url.user == nil, url.password == nil, !callbackScheme.isEmpty,
+              !["http", "https"].contains(callbackScheme.lowercased()) else {
+            throw LinbikAuthError.invalidConfiguration
+        }
+        return try await LinbikWebAuthentication(anchor: presentationAnchor).authenticate(url, scheme: callbackScheme)
+    }
+
+    private init(anchor: UIWindow) {
         self.anchor = anchor
     }
 
-    func presentationAnchor(for session: ASWebAuthenticationSession) -> ASPresentationAnchor {
+    public func presentationAnchor(for session: ASWebAuthenticationSession) -> ASPresentationAnchor {
         anchor
     }
 
-    func authenticate(_ url: URL, scheme: String) async throws -> URL {
+    private func authenticate(_ url: URL, scheme: String) async throws -> URL {
         try await withTaskCancellationHandler {
             try Task.checkCancellation()
             return try await withCheckedThrowingContinuation { continuation in
