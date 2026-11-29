@@ -1,0 +1,112 @@
+client:
+  name: basic
+  file-system: device-agnostic
+tools: {}
+targets:
+  "LinbikPasetoAuth-x86_64-apple-macosx15.0-debug.module": ["<LinbikPasetoAuth-x86_64-apple-macosx15.0-debug.module>"]
+  "LinbikPasetoAuthPackageTests-x86_64-apple-macosx15.0-debug.module": ["<LinbikPasetoAuthPackageTests-x86_64-apple-macosx15.0-debug.module>"]
+  "LinbikPasetoAuthPackageTests-x86_64-apple-macosx15.0-debug.test": ["<LinbikPasetoAuthPackageTests-x86_64-apple-macosx15.0-debug.test>"]
+  "LinbikPasetoAuthTests-x86_64-apple-macosx15.0-debug.module": ["<LinbikPasetoAuthTests-x86_64-apple-macosx15.0-debug.module>"]
+  "PackageStructure": ["<PackageStructure>"]
+  "main": ["<LinbikPasetoAuth-x86_64-apple-macosx15.0-debug.module>"]
+  "test": ["<LinbikPasetoAuth-x86_64-apple-macosx15.0-debug.module>","<LinbikPasetoAuthPackageTests-x86_64-apple-macosx15.0-debug.test>","<LinbikPasetoAuthTests-x86_64-apple-macosx15.0-debug.module>"]
+default: "main"
+nodes:
+  "/Users/ptts/Linbik/src/iOS/Linbik.PasetoAuthManager.iOS/Sources/":
+    is-directory-structure: true
+    content-exclusion-patterns: [".git",".build"]
+  "/Users/ptts/Linbik/src/iOS/Linbik.PasetoAuthManager.iOS/Tests/":
+    is-directory-structure: true
+    content-exclusion-patterns: [".git",".build"]
+commands:
+  "/Users/ptts/Linbik/.build/x86_64-apple-macosx/debug/LinbikPasetoAuth.build/sources":
+    tool: write-auxiliary-file
+    inputs: ["<sources-file-list>","/Users/ptts/Linbik/src/iOS/Linbik.PasetoAuthManager.iOS/Sources/LinbikAuthorizationLink.swift","/Users/ptts/Linbik/src/iOS/Linbik.PasetoAuthManager.iOS/Sources/LinbikPasetoAuthClient.swift","/Users/ptts/Linbik/src/iOS/Linbik.PasetoAuthManager.iOS/Sources/LinbikWebAuthentication.swift"]
+    outputs: ["/Users/ptts/Linbik/.build/x86_64-apple-macosx/debug/LinbikPasetoAuth.build/sources"]
+    description: "Write auxiliary file /Users/ptts/Linbik/.build/x86_64-apple-macosx/debug/LinbikPasetoAuth.build/sources"
+
+  "/Users/ptts/Linbik/.build/x86_64-apple-macosx/debug/LinbikPasetoAuthPackageTests.build/sources":
+    tool: write-auxiliary-file
+    inputs: ["<sources-file-list>","/Users/ptts/Linbik/.build/x86_64-apple-macosx/debug/LinbikPasetoAuthPackageTests.derived/runner.swift"]
+    outputs: ["/Users/ptts/Linbik/.build/x86_64-apple-macosx/debug/LinbikPasetoAuthPackageTests.build/sources"]
+    description: "Write auxiliary file /Users/ptts/Linbik/.build/x86_64-apple-macosx/debug/LinbikPasetoAuthPackageTests.build/sources"
+
+  "/Users/ptts/Linbik/.build/x86_64-apple-macosx/debug/LinbikPasetoAuthPackageTests.derived/runner.swift":
+    tool: test-entry-point-tool
+    inputs: []
+    outputs: ["/Users/ptts/Linbik/.build/x86_64-apple-macosx/debug/LinbikPasetoAuthPackageTests.derived/runner.swift"]
+
+  "/Users/ptts/Linbik/.build/x86_64-apple-macosx/debug/LinbikPasetoAuthPackageTests.product/Objects.LinkFileList":
+    tool: write-auxiliary-file
+    inputs: ["<link-file-list>","/Users/ptts/Linbik/.build/x86_64-apple-macosx/debug/LinbikPasetoAuth.build/LinbikAuthorizationLink.swift.o","/Users/ptts/Linbik/.build/x86_64-apple-macosx/debug/LinbikPasetoAuth.build/LinbikPasetoAuthClient.swift.o","/Users/ptts/Linbik/.build/x86_64-apple-macosx/debug/LinbikPasetoAuth.build/LinbikWebAuthentication.swift.o","/Users/ptts/Linbik/.build/x86_64-apple-macosx/debug/LinbikPasetoAuthPackageTests.build/runner.swift.o","/Users/ptts/Linbik/.build/x86_64-apple-macosx/debug/LinbikPasetoAuthTests.build/LinbikPasetoAuthTests.swift.o"]
+    outputs: ["/Users/ptts/Linbik/.build/x86_64-apple-macosx/debug/LinbikPasetoAuthPackageTests.product/Objects.LinkFileList"]
+    description: "Write auxiliary file /Users/ptts/Linbik/.build/x86_64-apple-macosx/debug/LinbikPasetoAuthPackageTests.product/Objects.LinkFileList"
+
+  "/Users/ptts/Linbik/.build/x86_64-apple-macosx/debug/LinbikPasetoAuthTests.build/sources":
+    tool: write-auxiliary-file
+    inputs: ["<sources-file-list>","/Users/ptts/Linbik/src/iOS/Linbik.PasetoAuthManager.iOS/Tests/LinbikPasetoAuthTests.swift"]
+    outputs: ["/Users/ptts/Linbik/.build/x86_64-apple-macosx/debug/LinbikPasetoAuthTests.build/sources"]
+    description: "Write auxiliary file /Users/ptts/Linbik/.build/x86_64-apple-macosx/debug/LinbikPasetoAuthTests.build/sources"
+
+  "/Users/ptts/Linbik/.build/x86_64-apple-macosx/debug/swift-version--1AB21518FC5DEDBE.txt":
+    tool: write-auxiliary-file
+    inputs: ["<swift-get-version>","/Library/Developer/CommandLineTools/usr/bin/swiftc"]
+    outputs: ["/Users/ptts/Linbik/.build/x86_64-apple-macosx/debug/swift-version--1AB21518FC5DEDBE.txt"]
+    always-out-of-date: "true"
+    description: "Write auxiliary file /Users/ptts/Linbik/.build/x86_64-apple-macosx/debug/swift-version--1AB21518FC5DEDBE.txt"
+
+  "<LinbikPasetoAuth-x86_64-apple-macosx15.0-debug.module>":
+    tool: phony
+    inputs: ["/Users/ptts/Linbik/.build/x86_64-apple-macosx/debug/LinbikPasetoAuth.build/LinbikAuthorizationLink.swift.o","/Users/ptts/Linbik/.build/x86_64-apple-macosx/debug/LinbikPasetoAuth.build/LinbikPasetoAuthClient.swift.o","/Users/ptts/Linbik/.build/x86_64-apple-macosx/debug/LinbikPasetoAuth.build/LinbikWebAuthentication.swift.o","/Users/ptts/Linbik/.build/x86_64-apple-macosx/debug/Modules/LinbikPasetoAuth.swiftmodule"]
+    outputs: ["<LinbikPasetoAuth-x86_64-apple-macosx15.0-debug.module>"]
+
+  "<LinbikPasetoAuthPackageTests-x86_64-apple-macosx15.0-debug.module>":
+    tool: phony
+    inputs: ["/Users/ptts/Linbik/.build/x86_64-apple-macosx/debug/LinbikPasetoAuthPackageTests.build/runner.swift.o","/Users/ptts/Linbik/.build/x86_64-apple-macosx/debug/Modules/LinbikPasetoAuthPackageTests.swiftmodule"]
+    outputs: ["<LinbikPasetoAuthPackageTests-x86_64-apple-macosx15.0-debug.module>"]
+
+  "<LinbikPasetoAuthPackageTests-x86_64-apple-macosx15.0-debug.test>":
+    tool: phony
+    inputs: ["/Users/ptts/Linbik/.build/x86_64-apple-macosx/debug/LinbikPasetoAuthPackageTests.xctest/Contents/MacOS/LinbikPasetoAuthPackageTests"]
+    outputs: ["<LinbikPasetoAuthPackageTests-x86_64-apple-macosx15.0-debug.test>"]
+
+  "<LinbikPasetoAuthTests-x86_64-apple-macosx15.0-debug.module>":
+    tool: phony
+    inputs: ["/Users/ptts/Linbik/.build/x86_64-apple-macosx/debug/LinbikPasetoAuthTests.build/LinbikPasetoAuthTests.swift.o","/Users/ptts/Linbik/.build/x86_64-apple-macosx/debug/Modules/LinbikPasetoAuthTests.swiftmodule"]
+    outputs: ["<LinbikPasetoAuthTests-x86_64-apple-macosx15.0-debug.module>"]
+
+  "C.LinbikPasetoAuth-x86_64-apple-macosx15.0-debug.module":
+    tool: shell
+    inputs: ["/Users/ptts/Linbik/src/iOS/Linbik.PasetoAuthManager.iOS/Sources/LinbikAuthorizationLink.swift","/Users/ptts/Linbik/src/iOS/Linbik.PasetoAuthManager.iOS/Sources/LinbikPasetoAuthClient.swift","/Users/ptts/Linbik/src/iOS/Linbik.PasetoAuthManager.iOS/Sources/LinbikWebAuthentication.swift","/Users/ptts/Linbik/.build/x86_64-apple-macosx/debug/swift-version--1AB21518FC5DEDBE.txt","/Users/ptts/Linbik/.build/x86_64-apple-macosx/debug/LinbikPasetoAuth.build/sources"]
+    outputs: ["/Users/ptts/Linbik/.build/x86_64-apple-macosx/debug/LinbikPasetoAuth.build/LinbikAuthorizationLink.swift.o","/Users/ptts/Linbik/.build/x86_64-apple-macosx/debug/LinbikPasetoAuth.build/LinbikPasetoAuthClient.swift.o","/Users/ptts/Linbik/.build/x86_64-apple-macosx/debug/LinbikPasetoAuth.build/LinbikWebAuthentication.swift.o","/Users/ptts/Linbik/.build/x86_64-apple-macosx/debug/Modules/LinbikPasetoAuth.swiftmodule"]
+    description: "Compiling Swift Module 'LinbikPasetoAuth' (3 sources)"
+    args: ["/Library/Developer/CommandLineTools/usr/bin/swiftc","-module-name","LinbikPasetoAuth","-emit-dependencies","-emit-module","-emit-module-path","/Users/ptts/Linbik/.build/x86_64-apple-macosx/debug/Modules/LinbikPasetoAuth.swiftmodule","-output-file-map","/Users/ptts/Linbik/.build/x86_64-apple-macosx/debug/LinbikPasetoAuth.build/output-file-map.json","-parse-as-library","-incremental","-c","@/Users/ptts/Linbik/.build/x86_64-apple-macosx/debug/LinbikPasetoAuth.build/sources","-I","/Users/ptts/Linbik/.build/x86_64-apple-macosx/debug/Modules","-target","x86_64-apple-macosx12.0","-enable-batch-mode","-index-store-path","/Users/ptts/Linbik/.build/x86_64-apple-macosx/debug/index/store","-Onone","-enable-testing","-j2","-DSWIFT_PACKAGE","-DDEBUG","-module-cache-path","/Users/ptts/Linbik/.build/x86_64-apple-macosx/debug/ModuleCache","-parseable-output","-parse-as-library","-emit-objc-header","-emit-objc-header-path","/Users/ptts/Linbik/.build/x86_64-apple-macosx/debug/LinbikPasetoAuth.build/LinbikPasetoAuth-Swift.h","-swift-version","5","-F","/Library/Developer/CommandLineTools/Library/Developer/Frameworks","-sdk","/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk","-g","-Xcc","-isysroot","-Xcc","/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk","-Xcc","-fPIC","-Xcc","-g","-package-name","linbik"]
+
+  "C.LinbikPasetoAuthPackageTests-x86_64-apple-macosx15.0-debug.module":
+    tool: shell
+    inputs: ["/Users/ptts/Linbik/.build/x86_64-apple-macosx/debug/LinbikPasetoAuthPackageTests.derived/runner.swift","/Users/ptts/Linbik/.build/x86_64-apple-macosx/debug/swift-version--1AB21518FC5DEDBE.txt","/Users/ptts/Linbik/.build/x86_64-apple-macosx/debug/Modules/LinbikPasetoAuthTests.swiftmodule","/Users/ptts/Linbik/.build/x86_64-apple-macosx/debug/LinbikPasetoAuthPackageTests.build/sources"]
+    outputs: ["/Users/ptts/Linbik/.build/x86_64-apple-macosx/debug/LinbikPasetoAuthPackageTests.build/runner.swift.o","/Users/ptts/Linbik/.build/x86_64-apple-macosx/debug/Modules/LinbikPasetoAuthPackageTests.swiftmodule"]
+    description: "Compiling Swift Module 'LinbikPasetoAuthPackageTests' (1 sources)"
+    args: ["/Library/Developer/CommandLineTools/usr/bin/swiftc","-module-name","LinbikPasetoAuthPackageTests","-emit-dependencies","-emit-module","-emit-module-path","/Users/ptts/Linbik/.build/x86_64-apple-macosx/debug/Modules/LinbikPasetoAuthPackageTests.swiftmodule","-output-file-map","/Users/ptts/Linbik/.build/x86_64-apple-macosx/debug/LinbikPasetoAuthPackageTests.build/output-file-map.json","-parse-as-library","-incremental","-c","@/Users/ptts/Linbik/.build/x86_64-apple-macosx/debug/LinbikPasetoAuthPackageTests.build/sources","-I","/Users/ptts/Linbik/.build/x86_64-apple-macosx/debug/Modules","-target","x86_64-apple-macosx12.0","-enable-batch-mode","-index-store-path","/Users/ptts/Linbik/.build/x86_64-apple-macosx/debug/index/store","-Onone","-enable-testing","-Xfrontend","-enable-cross-import-overlays","-j2","-DSWIFT_PACKAGE","-DDEBUG","-module-cache-path","/Users/ptts/Linbik/.build/x86_64-apple-macosx/debug/ModuleCache","-parseable-output","-parse-as-library","-emit-objc-header","-emit-objc-header-path","/Users/ptts/Linbik/.build/x86_64-apple-macosx/debug/LinbikPasetoAuthPackageTests.build/LinbikPasetoAuthPackageTests-Swift.h","-F","/Library/Developer/CommandLineTools/Library/Developer/Frameworks","-sdk","/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk","-g","-Xcc","-isysroot","-Xcc","/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk","-Xcc","-fPIC","-Xcc","-g","-package-name","linbik"]
+
+  "C.LinbikPasetoAuthPackageTests-x86_64-apple-macosx15.0-debug.test":
+    tool: shell
+    inputs: ["/Users/ptts/Linbik/.build/x86_64-apple-macosx/debug/LinbikPasetoAuth.build/LinbikAuthorizationLink.swift.o","/Users/ptts/Linbik/.build/x86_64-apple-macosx/debug/LinbikPasetoAuth.build/LinbikPasetoAuthClient.swift.o","/Users/ptts/Linbik/.build/x86_64-apple-macosx/debug/LinbikPasetoAuth.build/LinbikWebAuthentication.swift.o","/Users/ptts/Linbik/.build/x86_64-apple-macosx/debug/LinbikPasetoAuthPackageTests.build/runner.swift.o","/Users/ptts/Linbik/.build/x86_64-apple-macosx/debug/LinbikPasetoAuthTests.build/LinbikPasetoAuthTests.swift.o","/Users/ptts/Linbik/.build/x86_64-apple-macosx/debug/LinbikPasetoAuthPackageTests.product/Objects.LinkFileList"]
+    outputs: ["/Users/ptts/Linbik/.build/x86_64-apple-macosx/debug/LinbikPasetoAuthPackageTests.xctest/Contents/MacOS/LinbikPasetoAuthPackageTests"]
+    description: "Linking ./.build/x86_64-apple-macosx/debug/LinbikPasetoAuthPackageTests.xctest/Contents/MacOS/LinbikPasetoAuthPackageTests"
+    args: ["/Library/Developer/CommandLineTools/usr/bin/swiftc","-L","/Users/ptts/Linbik/.build/x86_64-apple-macosx/debug","-o","/Users/ptts/Linbik/.build/x86_64-apple-macosx/debug/LinbikPasetoAuthPackageTests.xctest/Contents/MacOS/LinbikPasetoAuthPackageTests","-module-name","LinbikPasetoAuthPackageTests","-Xlinker","-no_warn_duplicate_libraries","-Xlinker","-bundle","-Xlinker","-rpath","-Xlinker","@loader_path/../../../","@/Users/ptts/Linbik/.build/x86_64-apple-macosx/debug/LinbikPasetoAuthPackageTests.product/Objects.LinkFileList","-target","x86_64-apple-macosx12.0","-Xlinker","-add_ast_path","-Xlinker","/Users/ptts/Linbik/.build/x86_64-apple-macosx/debug/Modules/LinbikPasetoAuth.swiftmodule","-Xlinker","-add_ast_path","-Xlinker","/Users/ptts/Linbik/.build/x86_64-apple-macosx/debug/Modules/LinbikPasetoAuthPackageTests.swiftmodule","-Xlinker","-add_ast_path","-Xlinker","/Users/ptts/Linbik/.build/x86_64-apple-macosx/debug/Modules/LinbikPasetoAuthTests.swiftmodule","-F","/Library/Developer/CommandLineTools/Library/Developer/Frameworks","-sdk","/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk","-g","-Xlinker","-rpath","-Xlinker","/Library/Developer/CommandLineTools/Library/Developer/Frameworks"]
+
+  "C.LinbikPasetoAuthTests-x86_64-apple-macosx15.0-debug.module":
+    tool: shell
+    inputs: ["/Users/ptts/Linbik/src/iOS/Linbik.PasetoAuthManager.iOS/Tests/LinbikPasetoAuthTests.swift","/Users/ptts/Linbik/.build/x86_64-apple-macosx/debug/swift-version--1AB21518FC5DEDBE.txt","/Users/ptts/Linbik/.build/x86_64-apple-macosx/debug/Modules/LinbikPasetoAuth.swiftmodule","/Users/ptts/Linbik/.build/x86_64-apple-macosx/debug/LinbikPasetoAuthTests.build/sources"]
+    outputs: ["/Users/ptts/Linbik/.build/x86_64-apple-macosx/debug/LinbikPasetoAuthTests.build/LinbikPasetoAuthTests.swift.o","/Users/ptts/Linbik/.build/x86_64-apple-macosx/debug/Modules/LinbikPasetoAuthTests.swiftmodule"]
+    description: "Compiling Swift Module 'LinbikPasetoAuthTests' (1 sources)"
+    args: ["/Library/Developer/CommandLineTools/usr/bin/swiftc","-module-name","LinbikPasetoAuthTests","-emit-dependencies","-emit-module","-emit-module-path","/Users/ptts/Linbik/.build/x86_64-apple-macosx/debug/Modules/LinbikPasetoAuthTests.swiftmodule","-output-file-map","/Users/ptts/Linbik/.build/x86_64-apple-macosx/debug/LinbikPasetoAuthTests.build/output-file-map.json","-parse-as-library","-incremental","-c","@/Users/ptts/Linbik/.build/x86_64-apple-macosx/debug/LinbikPasetoAuthTests.build/sources","-I","/Users/ptts/Linbik/.build/x86_64-apple-macosx/debug/Modules","-target","x86_64-apple-macosx12.0","-enable-batch-mode","-index-store-path","/Users/ptts/Linbik/.build/x86_64-apple-macosx/debug/index/store","-Onone","-enable-testing","-Xfrontend","-enable-cross-import-overlays","-j2","-DSWIFT_PACKAGE","-DDEBUG","-module-cache-path","/Users/ptts/Linbik/.build/x86_64-apple-macosx/debug/ModuleCache","-parseable-output","-parse-as-library","-swift-version","5","-F","/Library/Developer/CommandLineTools/Library/Developer/Frameworks","-sdk","/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk","-g","-Xcc","-isysroot","-Xcc","/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk","-Xcc","-fPIC","-Xcc","-g","-package-name","linbik"]
+
+  "PackageStructure":
+    tool: package-structure-tool
+    inputs: ["/Users/ptts/Linbik/src/iOS/Linbik.PasetoAuthManager.iOS/Sources/","/Users/ptts/Linbik/src/iOS/Linbik.PasetoAuthManager.iOS/Tests/","/Users/ptts/Linbik/Package.swift","/Users/ptts/Linbik/Package.resolved"]
+    outputs: ["<PackageStructure>"]
+    description: "Planning build"
+    allow-missing-inputs: true
+
