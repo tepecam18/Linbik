@@ -1,6 +1,6 @@
 # Linbik PASETO kimlik doğrulama · iOS
 
-`LinbikPasetoAuth`, Linbik’in ASP.NET PASETO backend’iyle çalışan bir Swift paketidir. Minimum sürüm iOS 15’tir. Paket, sistemin `ASWebAuthenticationSession` ekranıyla giriş yapar ve Linbik mobil JSON sözleşmesini kullanır.
+`LinbikPasetoAuth`, Linbik’in ASP.NET PASETO backend’iyle çalışan **üçüncü taraf iOS uygulamalarına yönelik** Swift istemci paketidir. Minimum sürüm iOS 15’tir. Paket, sistemin `ASWebAuthenticationSession` ekranıyla giriş yapar ve Linbik mobil JSON sözleşmesini kullanır. Linbik.Mobil uygulamasının kendi universal link yönlendirmesi bu SDK’nın parçası değildir.
 
 ## Backend olmadan test
 
