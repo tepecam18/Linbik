@@ -17,6 +17,15 @@ public struct LinbikAuthOptions: Sendable {
         self.clientName = clientName
         self.callbackURL = callbackURL
     }
+
+    static func callbackScheme(for url: URL) -> String? {
+        guard let callback = URLComponents(url: url, resolvingAgainstBaseURL: false),
+              let scheme = callback.scheme?.lowercased(), !["http", "https"].contains(scheme),
+              let host = callback.host, !host.isEmpty, !callback.path.isEmpty,
+              callback.query == nil, callback.fragment == nil, callback.user == nil,
+              callback.password == nil, callback.port == nil else { return nil }
+        return scheme
+    }
 }
 
 public struct LinbikUser: Decodable, Sendable {
@@ -51,17 +60,15 @@ public final class LinbikPasetoAuthClient {
     let options: LinbikAuthOptions
     private let session: URLSession
     private var operationInProgress = false
+    lazy var appAuthentication = LinbikAppAuthentication(callbackURL: options.callbackURL)
 
     /// Use the same cookie-enabled session for this client and protected API requests.
     public init(options: LinbikAuthOptions, session: URLSession = .shared) throws {
         guard let backend = URLComponents(url: options.backendURL, resolvingAgainstBaseURL: false),
               backend.scheme?.lowercased() == "https", let backendHost = backend.host, !backendHost.isEmpty,
               backend.query == nil, backend.fragment == nil, backend.user == nil, backend.password == nil,
-              let callback = URLComponents(url: options.callbackURL, resolvingAgainstBaseURL: false),
-              let scheme = callback.scheme?.lowercased(), !["http", "https"].contains(scheme),
-              let host = callback.host, !host.isEmpty, !callback.path.isEmpty,
-              callback.query == nil, callback.fragment == nil, callback.user == nil, callback.password == nil,
-              callback.port == nil, !options.clientName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+              LinbikAuthOptions.callbackScheme(for: options.callbackURL) != nil,
+              !options.clientName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
             throw LinbikAuthError.invalidConfiguration
         }
         self.options = options
@@ -82,7 +89,7 @@ public final class LinbikPasetoAuthClient {
 
         let callback = try await authenticate(login.redirectPath)
         try Task.checkCancellation()
-        let query = try callbackQuery(from: callback)
+        let query = try Self.callbackQuery(from: callback, expected: options.callbackURL)
         return try await fetch(path: options.callbackPath, query: query).requiredData()
     }
 
@@ -104,8 +111,13 @@ public final class LinbikPasetoAuthClient {
         operationInProgress = true
     }
 
-    private func callbackQuery(from url: URL) throws -> [URLQueryItem] {
-        let expected = options.callbackURL
+    /// Forward incoming URLs here from onOpenURL or the UIKit scene delegate.
+    @discardableResult
+    public func handleCallback(_ url: URL) -> Bool {
+        appAuthentication.handleCallback(url)
+    }
+
+    static func callbackQuery(from url: URL, expected: URL) throws -> [URLQueryItem] {
         guard let callback = URLComponents(url: url, resolvingAgainstBaseURL: false),
               callback.scheme?.lowercased() == expected.scheme?.lowercased(),
               callback.host?.lowercased() == expected.host?.lowercased(), callback.path == expected.path,

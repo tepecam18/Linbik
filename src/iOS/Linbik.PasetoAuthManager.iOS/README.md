@@ -1,6 +1,14 @@
 # Linbik PASETO kimlik doğrulama · iOS
 
-`LinbikPasetoAuth`, Linbik’in ASP.NET PASETO backend’iyle çalışan **üçüncü taraf iOS uygulamalarına yönelik** Swift istemci paketidir. Minimum sürüm iOS 15’tir. Paket, sistemin `ASWebAuthenticationSession` ekranıyla giriş yapar ve Linbik mobil JSON sözleşmesini kullanır. Linbik.Mobil uygulamasının kendi universal link yönlendirmesi bu SDK’nın parçası değildir.
+`LinbikPasetoAuth`, Linbik’in ASP.NET PASETO backend’iyle çalışan üçüncü taraf iOS uygulamalarına yönelik Swift paketidir. Minimum sürüm iOS 15’tir.
+
+## Linbik Mobil ile giriş
+
+Giriş süresince aynı `LinbikPasetoAuthClient` örneğini sakla. SwiftUI’da kök görünüme `.onOpenURL { url in _ = client.handleCallback(url) }` ekle. UIKit’te gelen URL’yi `scene(_:openURLContexts:)` içinde aynı metoda ilet. Uygulamanın URL Types ayarındaki şema ve backend’deki `RedirectUri`, istemcinin `callbackURL` adresiyle eşleşmeli.
+
+`try await client.signIn(presentationAnchor: window, prefersLinbikApp: true)` çağrısı giriş bağlantısını iOS’a Universal Link olarak verir. Linbik Mobil bağlantıyı açarsa onay o uygulamada tamamlanır. iOS bağlantıyı açamazsa SDK aynı URL ile web girişini başlatır. Kullanıcı onay vermeden geri döndüğünde giriş görevini `Task.cancel()` ile sonlandırabilirsin. Yalnızca web oturumu kullanan entegrasyonlar `signIn(presentationAnchor:)` çağrısını kullanabilir.
+
+Backend çağrılarını kendisi yapan ve bugün `LinbikWebAuthentication.authenticate` kullanan uygulamalar da aynı akışı kullanabilir. Hesap yöneticisinde bir `LinbikAppAuthentication(callbackURL:)` örneği sakla. Buraya kayıtlı tam dönüş adresini ver (ör. `com.example.linbikauth://oauth/callback`). Girişi `try await authentication.authenticate(redirectPath, presentationAnchor: window)` ile başlat ve uygulamaya gelen URL’leri aynı örneğin `handleCallback(_:)` metoduna ilet. Metot `false` dönerse uygulamanın diğer bağlantı işleyicileri URL’yi değerlendirebilir. Backend kod değişimini `authenticate` sonucuyla bir kez tamamla.
 
 ## Backend olmadan test
 

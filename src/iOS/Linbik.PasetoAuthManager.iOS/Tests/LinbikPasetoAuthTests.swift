@@ -7,6 +7,58 @@ import XCTest
 
 final class LinbikPasetoAuthTests: XCTestCase {
     @MainActor
+    func testNativeHandoffAcceptsOnlyItsCallbackAndCompletesOnce() async throws {
+        let endpoint = URL(string: "com.example.linbikauth://oauth/callback")!
+        let callback = URL(string: endpoint.absoluteString + "?code=one%2Btwo")!
+        let auth = LinbikAppAuthentication(callbackURL: endpoint)
+        XCTAssertFalse(auth.handleCallback(callback))
+        let result = try await auth.authenticate(launch: { opened in
+            opened(true)
+            XCTAssertFalse(auth.handleCallback(URL(string: "other://oauth/callback?code=one")!))
+            XCTAssertFalse(auth.handleCallback(URL(string: endpoint.absoluteString + "?state=only")!))
+            XCTAssertTrue(auth.handleCallback(callback))
+            XCTAssertFalse(auth.handleCallback(callback))
+        }, web: {
+            XCTFail("Native success must complete without starting web authentication")
+            return callback
+        })
+        XCTAssertEqual(result, callback)
+    }
+
+    @MainActor
+    func testUnavailableAppAllowsWebFallback() async throws {
+        let auth = LinbikAppAuthentication(callbackURL: URL(string: "demo://oauth/callback")!)
+        let callback = URL(string: "demo://oauth/callback?code=web")!
+        let result = try await auth.authenticate(launch: { $0(false) }, web: { callback })
+        XCTAssertEqual(result, callback)
+        XCTAssertFalse(auth.handleCallback(URL(string: "demo://oauth/callback?code=late")!))
+    }
+
+    @MainActor
+    func testCancelledHandoffCanBeRetried() async throws {
+        let auth = LinbikAppAuthentication(callbackURL: URL(string: "demo://oauth/callback")!)
+        let launched = expectation(description: "iOS accepted the link")
+        let task = Task { @MainActor in
+            try await auth.authenticate(launch: { opened in
+                opened(true)
+                launched.fulfill()
+            }, web: {
+                XCTFail("Cancellation must not open the browser")
+                throw CancellationError()
+            })
+        }
+        await fulfillment(of: [launched], timeout: 2)
+        task.cancel()
+        do {
+            _ = try await task.value
+            XCTFail("Cancellation must end the pending handoff")
+        } catch is CancellationError {}
+        let callback = URL(string: "demo://oauth/callback?code=retry")!
+        let result = try await auth.authenticate(launch: { $0(false) }, web: { callback })
+        XCTAssertEqual(result, callback)
+    }
+
+    @MainActor
     func testSignInRefreshAndSignOut() async throws {
         let client = try makeClient()
         let user = try await client.signIn { authorizationURL in

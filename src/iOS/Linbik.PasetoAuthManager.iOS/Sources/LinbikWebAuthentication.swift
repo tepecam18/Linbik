@@ -4,12 +4,36 @@ import UIKit
 
 extension LinbikPasetoAuthClient {
     public func signIn(presentationAnchor: UIWindow) async throws -> LinbikUser {
+        try await signIn(presentationAnchor: presentationAnchor, prefersLinbikApp: false)
+    }
+
+    /// Enable the native handoff when the host forwards incoming URLs to handleCallback(_:).
+    public func signIn(presentationAnchor: UIWindow, prefersLinbikApp: Bool) async throws -> LinbikUser {
         guard let scheme = options.callbackURL.scheme?.lowercased() else {
             throw LinbikAuthError.invalidConfiguration
         }
         return try await signIn { url in
-            try await LinbikWebAuthentication.authenticate(url, callbackScheme: scheme, presentationAnchor: presentationAnchor)
+            if prefersLinbikApp {
+                return try await self.appAuthentication.authenticate(url, presentationAnchor: presentationAnchor)
+            }
+            return try await LinbikWebAuthentication.authenticate(url, callbackScheme: scheme, presentationAnchor: presentationAnchor)
         }
+    }
+}
+
+extension LinbikAppAuthentication {
+    /// Opens the Universal Link, falling back to a web session when iOS declines it.
+    public func authenticate(_ url: URL, presentationAnchor: UIWindow) async throws -> URL {
+        guard url.scheme?.lowercased() == "https", let host = url.host, !host.isEmpty,
+              url.user == nil, url.password == nil,
+              let scheme = LinbikAuthOptions.callbackScheme(for: callbackURL) else {
+            throw LinbikAuthError.invalidConfiguration
+        }
+        return try await authenticate(launch: { completion in
+            UIApplication.shared.open(url, options: [.universalLinksOnly: true], completionHandler: completion)
+        }, web: {
+            try await LinbikWebAuthentication.authenticate(url, callbackScheme: scheme, presentationAnchor: presentationAnchor)
+        })
     }
 }
 

@@ -16,6 +16,7 @@ private struct SignInView: View {
     @State private var user: LinbikUser?
     @State private var message = ""
     @State private var busy = false
+    @State private var operation: Task<Void, Never>?
 
     var body: some View {
         Form {
@@ -53,8 +54,8 @@ private struct SignInView: View {
                             backendURL: backend,
                             callbackURL: callback
                         ))
-                        user = try await client.signIn(presentationAnchor: window)
                         self.client = client
+                        user = try await client.signIn(presentationAnchor: window, prefersLinbikApp: true)
                     }
                 }
                 .disabled(backendAddress.isEmpty)
@@ -63,13 +64,24 @@ private struct SignInView: View {
             if !message.isEmpty { Text(message) }
         }
         .disabled(busy)
+        .safeAreaInset(edge: .bottom) {
+            if busy && user == nil {
+                Button("Cancel sign-in") { operation?.cancel() }
+            }
+        }
+        .onOpenURL { url in
+            _ = client?.handleCallback(url)
+        }
     }
 
     private func run(_ operation: @MainActor @escaping () async throws -> Void) {
         busy = true
         message = ""
-        Task {
-            defer { busy = false }
+        self.operation = Task {
+            defer {
+                busy = false
+                self.operation = nil
+            }
             do {
                 try await operation()
             } catch is CancellationError {
