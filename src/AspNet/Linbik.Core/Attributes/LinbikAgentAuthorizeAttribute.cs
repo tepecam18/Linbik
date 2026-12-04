@@ -6,5 +6,6 @@ namespace Linbik.Core.Attributes;
 [AttributeUsage(AttributeTargets.Class | AttributeTargets.Method, Inherited = true)]
 public sealed class LinbikAgentAuthorizeAttribute : AuthorizeAttribute
 {
+    /// <summary>Requires authentication using the signed Agent token.</summary>
     public LinbikAgentAuthorizeAttribute() : base(LinbikDefaults.AgentScheme) { }
 }

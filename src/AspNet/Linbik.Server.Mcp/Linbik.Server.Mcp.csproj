@@ -3,8 +3,14 @@
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <Authors>tepecam18</Authors>
+    <Description>Expose ASP.NET Core endpoints as MCP tools with Linbik Agent authentication.</Description>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <RepositoryUrl>https://github.com/tepecam18/Linbik</RepositoryUrl>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
   </PropertyGroup>
   <ItemGroup>
+    <None Include="../../../docs/agent-mcp.md" Pack="true" PackagePath="README.md" />
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <PackageReference Include="ModelContextProtocol.AspNetCore" Version="2.4.0" />
     <ProjectReference Include="../Linbik.Server/Linbik.Server.csproj" />

@@ -13,8 +13,8 @@ jobs:
   dotnet:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: '10.0.x'
       - run: dotnet restore Linbik.slnx
@@ -24,8 +24,8 @@ jobs:
   slices-native-aot:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: '11.0.x'
       - run: dotnet publish tests/Linbik.Slices.AotSmoke -c Release -r linux-x64 -o "$RUNNER_TEMP/linbik-aot"
@@ -38,16 +38,19 @@ jobs:
       run:
         working-directory: examples/nuxt
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: pnpm/action-setup@v5
         with:
-          node-version: '22'
-          cache: npm
-          cache-dependency-path: examples/nuxt/package-lock.json
-      - run: npm ci
-      - run: npm test
-      - run: npm run build
-      - run: npm run test:smoke
+          package_json_file: examples/nuxt/package.json
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: pnpm
+          cache-dependency-path: examples/nuxt/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: node --test ../../src/Web/Linbik.PasetoAuthManager.Web/test/*.test.js
+      - run: pnpm build
+      - run: node --test test/session.test.mjs
 
   android:
     runs-on: ubuntu-latest
@@ -55,11 +58,11 @@ jobs:
       run:
         working-directory: src/Android/Linbik.PasetoAuthManager.Android
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: '21'
-      - uses: android-actions/setup-android@v3
-      - run: sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
+          java-version: '25'
+      - run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0'
       - run: bash gradlew :linbikauth:testDebugUnitTest :linbikauth:assembleDebug :sample:assembleDebug --console=plain

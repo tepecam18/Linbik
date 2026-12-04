@@ -15,6 +15,7 @@ namespace Linbik.Core.Attributes;
 /// </summary>
 public sealed class LinbikDelegatedAuthorizeAttribute : AuthorizeAttribute
 {
+    /// <summary>Requires authentication using delegated application access.</summary>
     public LinbikDelegatedAuthorizeAttribute()
     {
         AuthenticationSchemes = LinbikDefaults.DelegatedScheme;

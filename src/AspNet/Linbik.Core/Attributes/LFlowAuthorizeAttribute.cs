@@ -25,11 +25,13 @@ public sealed class LFlowAuthorizeAttribute : Attribute, IAsyncActionFilter
     /// </summary>
     public string[] AllowedFlows { get; }
 
+    /// <summary>Accepts the specified flows, or any authenticated gateway flow when empty.</summary>
     public LFlowAuthorizeAttribute(params string[] allowedFlows)
     {
         AllowedFlows = allowedFlows ?? Array.Empty<string>();
     }
 
+    /// <inheritdoc/>
     public async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
     {
 

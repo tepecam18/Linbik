@@ -12,6 +12,7 @@ namespace Linbik.Core.Attributes;
 /// </summary>
 public sealed class LinbikAuthorizeAttribute : AuthorizeAttribute
 {
+    /// <summary>Requires authentication using the user session.</summary>
     public LinbikAuthorizeAttribute()
     {
         AuthenticationSchemes = LinbikDefaults.ClientScheme;

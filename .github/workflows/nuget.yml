@@ -19,6 +19,7 @@ on:
           - Linbik.JwtAuthManager
           - Linbik.YARP
           - Linbik.Server
+          - Linbik.Server.Mcp
           - Linbik.Cli
           - Linbik.PasetoAuthManager
           - Linbik.Slices
@@ -40,8 +41,8 @@ jobs:
       VERSION_INPUT: ${{ inputs.version }}
       PACKAGE_INPUT: ${{ inputs.package || 'All' }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: '10.0.x'
       - name: Validate settings
@@ -68,6 +69,7 @@ jobs:
             'Linbik.JwtAuthManager' = 'Linbik.JwtAuthManager'
             'Linbik.YARP' = 'Linbik.YARP'
             'Linbik.Server' = 'Linbik.Server'
+            'Linbik.Server.Mcp' = 'Linbik.Server.Mcp'
             'Linbik.Cli' = 'Linbik.CLI'
             'Linbik.PasetoAuthManager' = 'Linbik.PasetoAuthManager'
             'Linbik.Slices' = 'Linbik.Slices'
@@ -79,7 +81,7 @@ jobs:
             dotnet pack "src/AspNet/$project/$project.csproj" -c Release -o ./nupkg "/p:PackageVersion=$env:PACKAGE_VERSION"
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: nuget-${{ env.PACKAGE_VERSION }}
           path: nupkg/*.nupkg

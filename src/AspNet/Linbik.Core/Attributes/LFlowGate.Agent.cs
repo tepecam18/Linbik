@@ -6,6 +6,7 @@ namespace Linbik.Core.Attributes;
 
 public static partial class LFlowGate
 {
+    /// <summary>Authenticates an explicitly allowed Agent flow or evaluates the gateway flow header.</summary>
     public static async ValueTask<Decision> EvaluateAsync(HttpContext context, string[] allowedFlows)
     {
         var header = context.Request.Headers[LinbikDefaults.HeaderFlow];
