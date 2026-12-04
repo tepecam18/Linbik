@@ -11,7 +11,7 @@
   "dependencies": {
     "@linbik/paseto-auth-server": "link:../../src/Web/Linbik.PasetoAuthManager.Server",
     "@linbik/paseto-auth": "link:../../src/Web/Linbik.PasetoAuthManager.Web",
-    "nuxt": "^4.5.2",
+    "nuxt": "^4.6.4",
     "vue": "^3.5.42",
     "vue-router": "^5.3.1"
   }
