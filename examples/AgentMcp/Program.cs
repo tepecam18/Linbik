@@ -26,6 +26,6 @@ public sealed class ProfileController : ControllerBase
         var actor = HttpContext.Features.Get<LActor.AsAgent>();
         if (actor == null || (!User.HasClaim("agent_access", "service") && !User.HasClaim("scope", "profile.read")))
             return Forbid(Linbik.Core.LinbikDefaults.AgentScheme);
-        return Ok(actor.ProfileId);
+        return Ok(actor.UserId);
     }
 }

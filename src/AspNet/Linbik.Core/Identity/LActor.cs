@@ -2,7 +2,7 @@ using Linbik.Core.Models;
 
 namespace Linbik.Core.Identity;
 
-/// <summary>Kullanıcı kimliği taşıyan aktörler için ortak yüzey (Self, Delegated).</summary>
+/// <summary>Servis tarafında kullanıcı kimliği taşıyan aktörler için ortak yüzey (Self, Delegated, Agent).</summary>
 public interface IUserBearingActor
 {
     string UserId { get; }
@@ -50,7 +50,15 @@ public abstract record LActor
     /// <summary>Application akışı: kullanıcı yok, yalnızca uygulama kimliği var.</summary>
     public sealed record AsApplication(string AppId) : LActor, IAppBearingActor;
 
-    public sealed record AsAgent(string UserId, string ProfileId, string AgentId) : LActor;
+    /// <summary>Agent calling with the profile selected for the connection.</summary>
+    /// <param name="UserId">The selected profile ID used as the service-side user identifier.</param>
+    public sealed record AsAgent(string UserId) : LActor, IUserBearingActor
+    {
+        /// <summary>The ID of the Agent connection, when included in the token.</summary>
+        public string? AgentConnectionId { get; init; }
+
+        string? IUserBearingActor.DisplayName => null;
+    }
 
     /// <summary>
     /// Gateway'in enjekte ettiği <c>Linbik-*</c> header'larından çözümlenmiş <see cref="LGatewayAuthContext"/>'i

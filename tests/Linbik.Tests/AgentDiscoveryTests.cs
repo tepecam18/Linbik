@@ -60,9 +60,10 @@ public class AgentDiscoveryTests
         Assert.Equal("anonymous", await http.GetStringAsync("/api/test/manga"));
         using var unauthorized = await http.PostAsync("/mcp", null);
         Assert.Equal(System.Net.HttpStatusCode.Unauthorized, unauthorized.StatusCode);
-        var actor = new LActor.AsAgent(Guid.NewGuid().ToString(), Guid.NewGuid().ToString(), Guid.NewGuid().ToString());
-        Claim[] claims = [new("token_type", "agent"), new("agent_id", actor.AgentId),
-            new("profile_id", actor.ProfileId), new("sub", actor.UserId), new("scope", "manga.search")];
+        var profileId = Guid.NewGuid().ToString();
+        var connectionId = Guid.NewGuid().ToString();
+        Claim[] claims = [new("token_type", "agent"),
+            new("sub", profileId), new("agent_connection_id", connectionId), new("scope", "manga.search")];
         http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer",
             await helper.CreateTokenAsync(claims, keys.PrivateKeyBase64, audience, 5));
         await using var client = await McpClient.CreateAsync(new HttpClientTransport(new() { Endpoint = new(audience),
@@ -71,7 +72,7 @@ public class AgentDiscoveryTests
         Assert.Single(tools, t => t.Name == "public_manga");
         Assert.DoesNotContain(tools, t => t.Name.StartsWith("unlisted_manga"));
         var manga = await client.CallToolAsync("public_manga");
-        Assert.Equal($"{actor.UserId}/{actor.ProfileId}/{actor.AgentId}", Assert.IsType<TextContentBlock>(Assert.Single(manga.Content)).Text);
+        Assert.Equal($"{profileId}/{connectionId}", Assert.IsType<TextContentBlock>(Assert.Single(manga.Content)).Text);
         Assert.Contains(tools, t => t.Name == Tool("lookup"));
         Assert.Contains(tools, t => t.Name == Tool("AgentSlice"));
         Assert.DoesNotContain(tools, t => t.Name.StartsWith("Human"));
@@ -105,7 +106,7 @@ public class AgentCatalogController : ControllerBase
     {
         if (HttpContext.Features.Get<LActor.AsAgent>() is not { } agent) return Content("anonymous");
         if (!User.HasClaim("scope", "manga.search")) return StatusCode(403);
-        return Content($"{agent.UserId}/{agent.ProfileId}/{agent.AgentId}");
+        return Content($"{agent.UserId}/{agent.AgentConnectionId}");
     }
 }
 

@@ -44,7 +44,7 @@ public static class LinbikSlicesServiceCollectionExtensions
         // ilk istekte açık bir InvalidOperationException fırlatır — sessiz null yerine erken/net hata.
         services.TryAddScoped(sp => sp.GetRequiredService<LActor>() as IUserBearingActor
             ?? throw new InvalidOperationException(
-                "IUserBearingActor yalnızca Self/Delegated akışlarında kullanılabilir; bu slice'ın [LFlow] deklarasyonunu kontrol edin."));
+                "IUserBearingActor yalnızca Self/Delegated/Agent akışlarında kullanılabilir; bu slice'ın [LFlow] deklarasyonunu kontrol edin."));
         services.TryAddScoped(sp => sp.GetRequiredService<LActor>() as IAppBearingActor
             ?? throw new InvalidOperationException(
                 "IAppBearingActor yalnızca Delegated/Application akışlarında kullanılabilir; bu slice'ın [LFlow] deklarasyonunu kontrol edin."));

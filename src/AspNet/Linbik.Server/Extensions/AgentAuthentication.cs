@@ -57,17 +57,30 @@ public sealed class AgentAuthenticationHandler(IOptionsMonitor<AgentAuthenticati
             !await paseto.ValidateTokenAsync(token, key, Options.McpUrl, serviceOptions.Value.JwtIssuer))
             return AuthenticateResult.Fail("Invalid agent token.");
         var claims = paseto.GetTokenClaims(token);
+        // Legacy Agent tokens with a connection ID could use the account ID as their subject.
+        if (claims.ContainsKey("agent_id"))
+            return AuthenticateResult.Fail("Legacy agent token. Obtain a fresh token.");
         if (claims.GetValueOrDefault("token_type") != "agent" ||
-            !Guid.TryParse(claims.GetValueOrDefault("sub"), out var user) ||
-            !Guid.TryParse(claims.GetValueOrDefault("profile_id"), out var profile) ||
-            !Guid.TryParse(claims.GetValueOrDefault("agent_id"), out var agent) ||
+            !Guid.TryParse(claims.GetValueOrDefault("sub"), out var subject) ||
             (claims.GetValueOrDefault("agent_access") != "service" && string.IsNullOrWhiteSpace(claims.GetValueOrDefault("scope"))))
             return AuthenticateResult.Fail("Incomplete agent identity.");
         var identity = new ClaimsIdentity(Scheme.Name);
-        foreach (var pair in claims.Where(p => p.Key != "scope")) identity.AddClaim(new Claim(pair.Key, pair.Value));
+        var userId = subject.ToString();
+        identity.AddClaim(new Claim("sub", userId));
+        string? connectionId = null;
+        if (claims.TryGetValue("agent_connection_id", out var connectionClaim))
+        {
+            if (!Guid.TryParse(connectionClaim, out var connection))
+                return AuthenticateResult.Fail("Invalid Agent connection ID.");
+            connectionId = connection.ToString();
+            identity.AddClaim(new Claim("agent_connection_id", connectionId));
+        }
+        foreach (var name in new[] { "token_type", "agent_access", "iss", "aud", "exp", "iat", "nbf" })
+            if (claims.TryGetValue(name, out var value))
+                identity.AddClaim(new Claim(name, value));
         foreach (var scope in (claims.GetValueOrDefault("scope") ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries))
             identity.AddClaim(new Claim("scope", scope));
-        Context.Features.Set(new LActor.AsAgent(user.ToString(), profile.ToString(), agent.ToString()));
+        Context.Features.Set(new LActor.AsAgent(userId) { AgentConnectionId = connectionId });
         return AuthenticateResult.Success(new AuthenticationTicket(new ClaimsPrincipal(identity), Scheme.Name));
     }
 }
