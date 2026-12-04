@@ -1,4 +1,7 @@
 <Solution>
+  <Project Path="src/AspNet/Linbik.AgentConnector/Linbik.AgentConnector.csproj" />
+  <Project Path="src/AspNet/Linbik.Server.Mcp/Linbik.Server.Mcp.csproj" />
+  <Project Path="examples/AgentMcp/AgentMcp.csproj" />
   <Project Path="src/AspNet/Linbik.CLI/Linbik.CLI.csproj" />
   <Project Path="src/AspNet/Linbik.Core/Linbik.Core.csproj" />
   <Project Path="src/AspNet/Linbik.JwtAuthManager/Linbik.JwtAuthManager.csproj" />

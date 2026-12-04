@@ -158,9 +158,10 @@ internal sealed class PasetoBearerHandler : AuthenticationHandler<PasetoBearerOp
             return AuthenticateResult.Fail(msg);
         }
 
-        if (!Options.RequireApplicationToken && tokenType == "apps")
+        var userType = Scheme.Name == LinbikDefaults.DelegatedScheme ? "delegated" : "self";
+        if (!Options.RequireApplicationToken && tokenType != userType)
         {
-            const string msg = "Application tokens (token_type=apps) are not accepted by this scheme.";
+            var msg = $"Expected token_type={userType}.";
             await ReportSecurityEventAsync(
                 isApplication: true,
                 eventType: LinbikSecurityEventType.ApplicationJwtInvalid,

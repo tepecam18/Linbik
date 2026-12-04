@@ -8,7 +8,7 @@ namespace Linbik.Core.Attributes;
 /// <see cref="LFlowAuthorizeAttribute"/> action filter'ı hem de minimal API
 /// endpoint filter'ı bu kapıyı paylaşır; böylece güvenlik mantığı tek yerde durur.
 /// </summary>
-public static class LFlowGate
+public static partial class LFlowGate
 {
     /// <summary>Doğrulama sonucu. <see cref="Allowed"/> false ise HTTP yanıtı üretilmelidir.</summary>
     public readonly record struct Decision(bool Allowed, int StatusCode, string Title, string Message)
@@ -57,6 +57,10 @@ public static class LFlowGate
             return new Decision(false, StatusCodes.Status401Unauthorized, "unauthorized",
                 $"Header '{LinbikDefaults.HeaderFlow}' contains invalid characters.");
         }
+
+        if (string.Equals(flow, LinbikDefaults.Flows.Agent, StringComparison.OrdinalIgnoreCase))
+            return new Decision(false, StatusCodes.Status403Forbidden, "forbidden_flow",
+                "Agent access requires the signed LinbikAgent authentication scheme.");
 
         if (allowedFlows.Length > 0 &&
             !allowedFlows.Contains(flow, StringComparer.OrdinalIgnoreCase))

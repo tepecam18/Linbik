@@ -22,6 +22,10 @@ public sealed class StandaloneTokenTests
     [InlineData("expired", 401)]
     [InlineData("signature", 401)]
     [InlineData("application", 401)]
+    [InlineData("agent", 401)]
+    [InlineData("self", 401)]
+    [InlineData("unknown", 401)]
+    [InlineData("untyped", 401)]
     public async Task DelegatedRouteValidatesRealTokens(string scenario, int expected)
     {
         var helper = new PasetoHelperService();
@@ -42,8 +46,11 @@ public sealed class StandaloneTokenTests
             routes.MapGet("/api/payments/{id:int}", (int id) => id)
                 .WithMetadata(new LFlowAuthorizeAttribute("Delegated")));
         await app.StartAsync();
+        List<Claim> claims = [new("sub", "user"), new("name", "user")];
+        if (scenario != "untyped")
+            claims.Add(new("token_type", scenario switch { "application" => "apps", "agent" or "self" or "unknown" => scenario, _ => "delegated" }));
         var token = await helper.CreateTokenAsync(
-            [new Claim("sub", "user"), new Claim("token_type", scenario == "application" ? "apps" : "user")],
+            claims.ToArray(),
             scenario == "signature" ? helper.GenerateKeyPair().PrivateKeyBase64 : keys.PrivateKeyBase64,
             scenario == "audience" ? "other" : "test", scenario == "expired" ? -60 : 5);
         using var client = app.GetTestClient();

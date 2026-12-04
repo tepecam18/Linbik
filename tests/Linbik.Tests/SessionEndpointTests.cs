@@ -43,7 +43,7 @@ public sealed class SessionEndpointTests
                 options.RequireApplicationToken = false;
                 options.TokenRetriever = request => request.Cookies[LinbikDefaults.AuthTokenCookie];
             });
-            token = await helper.CreateLocalTokenAsync(claims, key, "test", 5);
+            token = await helper.CreateLocalTokenAsync([.. claims, new("token_type", "self")], key, "test", 5);
         }
         else
         {

@@ -30,6 +30,7 @@ internal static class LocalPasetoTokenIssuer
     {
         Claim[] claims =
         [
+            new("token_type", "self"),
             new(ClaimSub, tokenResponse.UserId.ToString()),
             new(ClaimPreferredUsername, tokenResponse.Username),
             new(ClaimName, tokenResponse.DisplayName ?? tokenResponse.Username),

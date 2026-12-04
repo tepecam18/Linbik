@@ -73,7 +73,7 @@ internal static class LinbikSliceConstants
 
     public static readonly DiagnosticDescriptor InvalidFlow = new(
         "LINBIK007", "Unknown slice flow",
-        "Slice '{0}' declares unknown flow value '{1}'. Use LinbikFlow.Self, LinbikFlow.Delegated or LinbikFlow.Application; for example [LAuthorizeFlow(LinbikFlow.Self)]. Use [LFlowPublic] for anonymous access.",
+        "Slice '{0}' declares unknown flow value '{1}'. Use LinbikFlow.Self, LinbikFlow.Delegated, LinbikFlow.Application or LinbikFlow.Agent; for example [LAuthorizeFlow(LinbikFlow.Self)]. Use [LFlowPublic] for anonymous access.",
         "Linbik.Slices", DiagnosticSeverity.Error, true, helpLinkUri: HelpBase + "linbik007");
 
     public static bool IsSupportedMethod(string? method) =>

@@ -1,0 +1,11 @@
+{
+  "name": "linbik-agent-connector",
+  "version": "1.0.1",
+  "description": "Connect a local MCP client to services authorized by Linbik",
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=22" },
+  "bin": { "linbik-agent-connector": "connector.js" },
+  "files": ["connector.js"],
+  "dependencies": { "@modelcontextprotocol/sdk": "1.32.2" }
+}

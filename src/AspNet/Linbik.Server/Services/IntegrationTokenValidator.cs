@@ -104,9 +104,9 @@ public sealed class IntegrationTokenValidator
         };
 
         var tokenType = rawClaims.GetValueOrDefault("token_type");
-        var hasUserClaims = rawClaims.ContainsKey("name") || rawClaims.ContainsKey("preferred_username");
+        if (tokenType is not ("delegated" or "apps")) return null;
 
-        if (tokenType == "apps" || !hasUserClaims)
+        if (tokenType == "apps")
         {
             claims.TokenType = LinbikTokenType.Application;
             var sub = rawClaims.GetValueOrDefault("sub");

@@ -32,9 +32,8 @@ public sealed class LFlowAuthorizeAttribute : Attribute, IAsyncActionFilter
 
     public async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
     {
-        var headerValues = context.HttpContext.Request.Headers[LinbikDefaults.HeaderFlow];
 
-        var decision = LFlowGate.Evaluate(headerValues, AllowedFlows);
+        var decision = await LFlowGate.EvaluateAsync(context.HttpContext, AllowedFlows);
         if (!decision.Allowed)
         {
             context.Result = new ObjectResult(new LBaseResponse<object>(

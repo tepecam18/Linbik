@@ -25,6 +25,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Linbik.Slices", "..\..\src\
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Linbik.Slices.Generators", "..\..\src\AspNet\Linbik.Slices.Generators\Linbik.Slices.Generators.csproj", "{C9C6FADD-C011-5E22-8D83-EC5784C3752D}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Linbik.Server.Mcp", "..\..\src\AspNet\Linbik.Server.Mcp\Linbik.Server.Mcp.csproj", "{37FF02A0-AA4D-4CF2-200F-C15200D5CDD8}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -67,6 +69,10 @@ Global
 		{C9C6FADD-C011-5E22-8D83-EC5784C3752D}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{C9C6FADD-C011-5E22-8D83-EC5784C3752D}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{C9C6FADD-C011-5E22-8D83-EC5784C3752D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{37FF02A0-AA4D-4CF2-200F-C15200D5CDD8}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{37FF02A0-AA4D-4CF2-200F-C15200D5CDD8}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{37FF02A0-AA4D-4CF2-200F-C15200D5CDD8}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{37FF02A0-AA4D-4CF2-200F-C15200D5CDD8}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -80,6 +86,7 @@ Global
 		{96B0BA63-1440-A972-7897-364BCBBF982E} = {374AF1C8-AE7C-49ED-B59F-436C71C77A66}
 		{7B7AB018-88C7-319C-5D69-C14C75F17AEC} = {374AF1C8-AE7C-49ED-B59F-436C71C77A66}
 		{C9C6FADD-C011-5E22-8D83-EC5784C3752D} = {374AF1C8-AE7C-49ED-B59F-436C71C77A66}
+		{37FF02A0-AA4D-4CF2-200F-C15200D5CDD8} = {374AF1C8-AE7C-49ED-B59F-436C71C77A66}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {931D3B9D-BD5B-4927-BD65-4AD347ECC129}

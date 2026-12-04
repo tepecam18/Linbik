@@ -21,7 +21,7 @@
     <ProjectReference Include="../../src/AspNet/Linbik.Core/Linbik.Core.csproj" />
     <ProjectReference Include="../../src/AspNet/Linbik.JwtAuthManager/Linbik.JwtAuthManager.csproj" />
     <ProjectReference Include="../../src/AspNet/Linbik.PasetoAuthManager/Linbik.PasetoAuthManager.csproj" />
-    <ProjectReference Include="../../src/AspNet/Linbik.Server/Linbik.Server.csproj" />
+    <ProjectReference Include="../../src/AspNet/Linbik.Server.Mcp/Linbik.Server.Mcp.csproj" />
     <ProjectReference Include="../../src/AspNet/Linbik.YARP/Linbik.YARP.csproj" />
     <ProjectReference Include="../../src/AspNet/Linbik.Slices/Linbik.Slices.csproj" />
     <ProjectReference Include="../../src/AspNet/Linbik.Slices.Generators/Linbik.Slices.Generators.csproj" />

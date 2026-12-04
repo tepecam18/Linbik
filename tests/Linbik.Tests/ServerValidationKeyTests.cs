@@ -19,7 +19,7 @@ public sealed class ServerValidationKeyTests
         Assert.True(new ServerOptionsValidator(Options.Create(core)).Validate(null, server).Succeeded);
         var validator = new IntegrationTokenValidator(Options.Create(server), helper, coreOptions: Options.Create(core));
         Assert.True(validator.IsConfigured());
-        var token = await helper.CreateTokenAsync([new Claim("sub", "user")], keys.PrivateKeyBase64, "service-x");
+        var token = await helper.CreateTokenAsync([new Claim("token_type", "delegated"), new Claim("sub", "user")], keys.PrivateKeyBase64, "service-x");
         Assert.NotNull(validator.ValidateToken(token));
         core.PackageName = "other-service";
         Assert.Null(validator.ValidateToken(token));

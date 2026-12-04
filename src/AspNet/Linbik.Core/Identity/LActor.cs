@@ -50,6 +50,8 @@ public abstract record LActor
     /// <summary>Application akışı: kullanıcı yok, yalnızca uygulama kimliği var.</summary>
     public sealed record AsApplication(string AppId) : LActor, IAppBearingActor;
 
+    public sealed record AsAgent(string UserId, string ProfileId, string AgentId) : LActor;
+
     /// <summary>
     /// Gateway'in enjekte ettiği <c>Linbik-*</c> header'larından çözümlenmiş <see cref="LGatewayAuthContext"/>'i
     /// bir <see cref="LActor"/>'a çevirir. Flow header'ı yoksa/tanınmıyorsa <see cref="Anonymous"/> döner.
@@ -105,6 +107,7 @@ public static class LActorExtensions
             LActor.AsUser u => (u.UserId, false),
             LActor.AsDelegated d => (d.UserId, false),
             LActor.AsApplication a => (a.AppId, true),
+            LActor.AsAgent agent => (agent.UserId, false),
             LActor.Anonymous => throw new InvalidOperationException(
                 "Anonymous actor'ın kimliği yok; çağırmadan önce 'actor is LActor.Anonymous' kontrolü yapın."),
             _ => throw new NotSupportedException($"Unsupported LActor type '{actor.GetType().FullName}'. Use AsUser, AsDelegated or AsApplication, and handle Anonymous before calling Identity()."),

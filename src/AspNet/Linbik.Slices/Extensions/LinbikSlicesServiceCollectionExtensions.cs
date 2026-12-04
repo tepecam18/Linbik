@@ -34,6 +34,7 @@ public static class LinbikSlicesServiceCollectionExtensions
         services.TryAddScoped(sp =>
         {
             var httpContext = sp.GetRequiredService<IHttpContextAccessor>().HttpContext;
+            if (httpContext?.Features.Get<LActor.AsAgent>() is { } agent) return (LActor)agent;
             var gatewayCtx = httpContext is not null ? LGatewayAuthContext.FromRequest(httpContext.Request) : new LGatewayAuthContext();
             return LActor.FromGatewayContext(gatewayCtx);
         });

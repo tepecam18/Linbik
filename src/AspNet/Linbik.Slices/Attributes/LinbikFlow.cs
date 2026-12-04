@@ -15,4 +15,5 @@ public enum LinbikFlow
 
     /// <summary>Service-to-service / client_credentials (ApplicationScheme).</summary>
     Application,
+    Agent,
 }

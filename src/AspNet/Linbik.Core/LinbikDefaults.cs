@@ -30,6 +30,7 @@ public static class LinbikDefaults
     /// Use with [LinbikApplicationAuthorize] attribute
     /// </summary>
     public const string ApplicationScheme = "LinbikApplication";
+    public const string AgentScheme = "LinbikAgent";
 
     // ─── Authorization Policies ───────────────────────────────────
     /// <summary>
@@ -106,6 +107,7 @@ public static class LinbikDefaults
 
         /// <summary>Service-to-service / client_credentials (ApplicationScheme).</summary>
         public const string Application = "Application";
+        public const string Agent = "Agent";
 
         /// <summary>
         /// Bilinçli olarak public/anonim endpoint. Deny-by-default analyzer'ı
@@ -123,6 +125,7 @@ public static class LinbikDefaults
         Flows.Self => ClientScheme,
         Flows.Delegated => DelegatedScheme,
         Flows.Application => ApplicationScheme,
+        Flows.Agent => AgentScheme,
         _ => null,
     };
 }

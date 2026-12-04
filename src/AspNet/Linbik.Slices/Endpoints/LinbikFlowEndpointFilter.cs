@@ -21,8 +21,7 @@ public sealed class LinbikFlowEndpointFilter : IEndpointFilter
         var attribute = endpoint?.Metadata.GetMetadata<LFlowAuthorizeAttribute>();
         var allowedFlows = attribute?.AllowedFlows ?? [];
 
-        var headerValues = context.HttpContext.Request.Headers[LinbikDefaults.HeaderFlow];
-        var decision = LFlowGate.Evaluate(headerValues, allowedFlows);
+        var decision = await LFlowGate.EvaluateAsync(context.HttpContext, allowedFlows);
 
         if (!decision.Allowed)
         {

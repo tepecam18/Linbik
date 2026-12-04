@@ -131,19 +131,32 @@ public static class LinbikStandaloneExtensions
                     var system = original.Metadata.GetOrderedMetadata<ITagsMetadata>()
                         .Any(t => t.Tags.Any(tag => tag is "Linbik" or "Linbik System"));
                     if (system) { endpoints.Add(original); continue; }
-                    var path = original.RoutePattern.RawText ?? "";
+                    var path = "/" + (original.RoutePattern.RawText ?? "").TrimStart('/');
                     if (!path.StartsWith("/api/", StringComparison.OrdinalIgnoreCase) && path != "/api")
                         throw new InvalidOperationException($"Standalone API route '{path}' must start with /api. Example: [LinbikSlice(\"/api/orders\")]. Map these endpoints only inside MapLinbikStandaloneEndpoints; the /api/apps and /api/delegated prefixes are added by Linbik.");
                     var rule = original.Metadata.GetMetadata<LFlowAuthorizeAttribute>();
                     foreach (var (flow, prefix) in new[]
                     {
-                        ("Self", "/api"), ("Delegated", "/api/delegated"), ("Application", "/api/apps")
+                        ("Self", "/api"), ("Delegated", "/api/delegated"), ("Application", "/api/apps"), ("Agent", "/api/agent")
                     })
                     {
+                        var agentOnly = original.Metadata.GetMetadata<LinbikAgentAuthorizeAttribute>() != null;
+                        if ((agentOnly && flow != LinbikDefaults.Flows.Agent) ||
+                            (flow == LinbikDefaults.Flows.Agent && !agentOnly &&
+                             rule?.AllowedFlows.Contains(LinbikDefaults.Flows.Agent) != true))
+                            continue;
                         if (rule is { AllowedFlows.Length: > 0 } &&
                             !rule.AllowedFlows.Contains("*") &&
                             !rule.AllowedFlows.Contains(flow, StringComparer.OrdinalIgnoreCase))
                             continue;
+                        if (flow == LinbikDefaults.Flows.Self && rule == null &&
+                            original.Metadata.GetMetadata<IAllowAnonymous>() != null &&
+                            original.Metadata.GetMetadata<LinbikAgentAttribute>() != null)
+                        {
+                            // Keep the public HTTP route as the single discoverable MCP target.
+                            endpoints.Add(original);
+                            continue;
+                        }
                         RequestDelegate guarded = async context =>
                         {
                             var verified = context.Features.Get<LinbikStandaloneFlow>();
