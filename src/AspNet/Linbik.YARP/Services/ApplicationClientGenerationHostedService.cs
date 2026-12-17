@@ -1,6 +1,5 @@
 using System.Text;
-using System.Net;
-using System.Net.Http.Headers;
+using Linbik.YARP.OpenApi;
 using Linbik.YARP.Interfaces;
 using Linbik.YARP.Configuration;
 using Microsoft.Extensions.Hosting;
@@ -82,7 +81,7 @@ public sealed class ApplicationClientGenerationHostedService(
         try
         {
             var client = httpClientFactory.CreateClient(ProbeClientName);
-            using var response = await DownloadDocumentAsync(client, documentUrl, packageName, linkedCts.Token);
+            using var response = await OpenApiDocumentDownloader.DownloadAsync(client, documentUrl, packageName, tokenProvider, logger, linkedCts.Token);
 
             if (!response.IsSuccessStatusCode)
             {
@@ -155,24 +154,6 @@ public sealed class ApplicationClientGenerationHostedService(
         await File.WriteAllTextAsync(outputPath, generatedCode, Encoding.UTF8, cancellationToken);
         logger.LogInformation("Regenerated Application client {ClassName} for {DocumentName} at {Path}",
             className, documentName, outputPath);
-    }
-
-    private async Task<HttpResponseMessage> DownloadDocumentAsync(
-        HttpClient client, string documentUrl, string packageName, CancellationToken cancellationToken)
-    {
-        var response = await client.GetAsync(documentUrl, cancellationToken);
-        if (response.StatusCode != HttpStatusCode.Unauthorized || tokenProvider is null)
-            return response;
-
-        response.Dispose();
-        var integration = await tokenProvider.GetApplicationIntegrationAsync(packageName, cancellationToken);
-        if (string.IsNullOrWhiteSpace(integration?.Token))
-            throw new ApplicationTokenUnavailableException(packageName);
-
-        // Keep credentials on this request only: the probe client is shared across services.
-        using var request = new HttpRequestMessage(HttpMethod.Get, documentUrl);
-        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", integration.Token);
-        return await client.SendAsync(request, cancellationToken);
     }
 
     /// <summary>

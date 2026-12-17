@@ -18,14 +18,12 @@ namespace Linbik.Tests
     public sealed class ApplicationClientGenerationTests
     {
         [Theory]
-        [InlineData("/openapi/apps.json", 401, "app-token", 200, 2, true)]
-        [InlineData("/openapi/delegated.json", 401, "app-token", 200, 2, true)]
-        [InlineData("/openapi/apps.json", 200, null, 200, 1, true)]
-        [InlineData("/openapi/apps.json", 401, null, 200, 1, false)]
-        [InlineData("/openapi/apps.json", 401, "app-token", 401, 2, false)]
-        [InlineData("/openapi/apps.json", 403, "app-token", 200, 1, false)]
-        public async Task DocumentProbeUsesTargetApplicationTokenOnlyAfterChallenge(
-            string documentPath, int initialStatus, string? token, int retryStatus, int expectedRequests, bool generated)
+        [InlineData(200, "app-token", true)]
+        [InlineData(200, null, true)]
+        [InlineData(401, null, false)]
+        [InlineData(401, "app-token", false)]
+        [InlineData(403, "app-token", false)]
+        public async Task DocumentProbeUsesAvailableTokenOnFirstRequest(int status, string? token, bool generated)
         {
             var directory = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(directory);
@@ -36,7 +34,7 @@ namespace Linbik.Tests
                 var options = new YARPOptions { GeneratedClientOutputDirectory = directory };
                 options.IntegrationServices.Add("messtick", new IntegrationServiceOptions
                 {
-                    TargetBaseUrl = "https://example.invalid", DocumentPath = documentPath, DocumentName = "custom"
+                    TargetBaseUrl = "https://example.invalid", DocumentPath = "/openapi/apps.json", DocumentName = "custom"
                 });
                 var tokens = DispatchProxy.Create<IApplicationTokenProvider, ProbeTokens>();
                 var tokenState = (ProbeTokens)tokens;
@@ -45,7 +43,7 @@ namespace Linbik.Tests
                 using var http = new HttpClient(new RecordingHandler(request =>
                 {
                     requests.Add((request.RequestUri!.AbsolutePath, request.Headers.Authorization?.ToString()));
-                    return new HttpResponseMessage((HttpStatusCode)(requests.Count == 1 ? initialStatus : retryStatus))
+                    return new HttpResponseMessage((HttpStatusCode)status)
                     {
                         Content = new StringContent("""{"openapi":"3.0.0","info":{"title":"Test","version":"1"},"paths":{}}""")
                     };
@@ -54,12 +52,11 @@ namespace Linbik.Tests
                     Options.Create(options), WebApplication.CreateBuilder().Environment,
                     NullLogger<ApplicationClientGenerationHostedService>.Instance, tokens);
                 await service.StartAsync(CancellationToken.None);
-                Assert.Equal(expectedRequests, requests.Count);
-                Assert.All(requests, request => Assert.Equal(documentPath, request.Path));
-                Assert.Null(requests[0].Authorization);
-                if (expectedRequests == 2) Assert.Equal("Bearer app-token", requests[1].Authorization);
+                var request = Assert.Single(requests);
+                Assert.Equal("/openapi/apps.json", request.Path);
+                Assert.Equal(token is null ? null : $"Bearer {token}", request.Authorization);
                 Assert.Null(http.DefaultRequestHeaders.Authorization);
-                Assert.Equal(initialStatus == 401 ? new[] { "messtick" } : Array.Empty<string>(), tokenState.Packages);
+                Assert.Equal("messtick", Assert.Single(tokenState.Packages));
                 Assert.Equal(generated, await File.ReadAllTextAsync(output) != "existing");
             }
             finally { Directory.Delete(directory, recursive: true); }

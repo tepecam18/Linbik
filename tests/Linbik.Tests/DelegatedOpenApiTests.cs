@@ -104,8 +104,10 @@ public sealed class DelegatedOpenApiTests
         Assert.Throws<InvalidOperationException>(() => DelegatedDocumentMerger.Merge(merged, JsonNode.Parse(Source)!.AsObject(), "third", "/api/messtick"));
     }
 
-    [Fact]
-    public async Task AuthenticatedCacheRetainsSuccessfulDocumentAcrossFailureAndRestart()
+    [Theory]
+    [InlineData("test-token")]
+    [InlineData(null)]
+    public async Task CacheRetainsSuccessfulDocumentAcrossFailureAndRestart(string? token)
     {
         var directory = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
         try
@@ -118,8 +120,10 @@ public sealed class DelegatedOpenApiTests
                 Assert.Equal("https://remote.invalid/openapi/delegated.json", request.RequestUri!.AbsoluteUri);
                 return new HttpResponseMessage(status) { Content = new StringContent(Source) };
             });
+            var tokens = DispatchProxy.Create<IApplicationTokenProvider, ApplicationClientGenerationTests.ProbeTokens>();
+            ((ApplicationClientGenerationTests.ProbeTokens)tokens).Token = token;
             DelegatedDocumentCache CreateCache() => new(factory,
-                DispatchProxy.Create<IApplicationTokenProvider, HttpClientTests.FixedTokenProvider>(),
+                tokens,
                 Options.Create(Configuration()), Options.Create(new LinbikDelegatedOpenApiOptions { CacheDirectory = directory }),
                 WebApplication.CreateBuilder().Environment, NullLogger<DelegatedDocumentCache>.Instance);
             using var cache = CreateCache();
@@ -130,7 +134,7 @@ public sealed class DelegatedOpenApiTests
             using var restarted = CreateCache();
             Assert.Equal(Source, (await restarted.GetDocumentsAsync(default))["messtick"]);
             Assert.Equal(3, requests.Count);
-            Assert.All(requests, authorization => Assert.Equal("Bearer test-token", authorization));
+            Assert.All(requests, authorization => Assert.Equal(token is null ? null : $"Bearer {token}", authorization));
             Assert.DoesNotContain("test-token", await File.ReadAllTextAsync(Directory.GetFiles(directory).Single()));
         }
         finally { if (Directory.Exists(directory)) Directory.Delete(directory, true); }

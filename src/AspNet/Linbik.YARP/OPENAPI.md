@@ -60,8 +60,8 @@ Belgede yapılandırılan hedef öneki dışında yollar varsa belge uyarı ile 
 yanlış proxy yolları yayımlanmaz. `UseLinbikApplication` da hedef URL'ye
 `TargetPath` ekler. Query parametreleri korunur.
 
-Belge indirilirken hedef paket adına ait Application token sunucu tarafında
-kullanılır. Token cache dosyasına veya birleşik dokümana eklenmez. Proxy API
+Hem apps hem delegated belgesi indirilirken önce hedef paket için Application token istenir.
+Token alınırsa belge Bearer token ile, alınamazsa anonim olarak bir kez istenir. Token cache dosyasına veya birleşik dokümana eklenmez. Proxy API
 çağrısında entegrasyon cookie'si; yoksa istemcinin Delegated Bearer token'ı
 kullanılır. Application token belgeyi okumak içindir, kullanıcı adına API çağrısı
 yapmak için kullanılmaz.
@@ -70,7 +70,7 @@ yapmak için kullanılmaz.
 
 Başlangıçta belge indirilir; ilk OpenAPI isteği başlangıç yüklemesini bekleyebilir.
 Sonrasında varsayılan 15 dakikalık arka plan yenilemesi yapılır. Yenileme sırasında
-mevcut belge sunulur. İndirme/token/JSON hatasında son başarılı belge korunur ve
+mevcut belge sunulur. İndirme/JSON hatasında son başarılı belge korunur ve
 uyarı loglanır. İlk yüklemede başarılı kopya yoksa yalnız uygulamanın kendi
 endpoint'leri ve erişilebilen servisler görünür.
 

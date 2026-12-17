@@ -1,5 +1,4 @@
 using System.Collections.Concurrent;
-using System.Net.Http.Headers;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json.Nodes;
@@ -67,13 +66,8 @@ public sealed class DelegatedDocumentCache(
                 {
                     using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
                     timeout.CancelAfter(TimeSpan.FromSeconds(yarp.Value.DocumentCheckTimeoutSeconds));
-                    var integration = await tokens.GetApplicationIntegrationAsync(package, timeout.Token);
-                    if (string.IsNullOrWhiteSpace(integration?.Token))
-                        throw new InvalidOperationException("Application token unavailable.");
-                    using var request = new HttpRequestMessage(HttpMethod.Get, url);
-                    request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", integration.Token);
                     using var client = clients.CreateClient(HttpClientName);
-                    using var response = await client.SendAsync(request, timeout.Token);
+                    using var response = await OpenApiDocumentDownloader.DownloadAsync(client, url, package, tokens, logger, timeout.Token);
                     response.EnsureSuccessStatusCode();
                     var json = await response.Content.ReadAsStringAsync(timeout.Token);
                     Validate(json, package, config.SourcePath, config.TargetPath);
